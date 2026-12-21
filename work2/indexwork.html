@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>未來生活大冒險：薪資與生活費計算機</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
+            display: ['"Fredoka"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            skyFun: '#38BDF8',
+            sunFun: '#FBBF24',
+            mintFun: '#34D399',
+            coralFun: '#FB7185',
+            grapeFun: '#A78BFA',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background: linear-gradient(160deg, #EFF6FF 0%, #FEF9C3 48%, #ECFDF5 100%);
+      min-height: 100vh;
+      color: #1E293B;
+    }
+
+    .card-pop {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #E2E8F0;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card-pop:hover {
+      box-shadow: 0 14px 30px -6px rgba(15, 23, 42, 0.12);
+    }
+
+    .choice-card {
+      transition: all 0.18s ease;
+    }
+
+    .choice-card:active {
+      transform: scale(0.98);
+    }
+
+    input[type="range"].fun-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 12px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      outline: none;
+    }
+
+    input[type="range"].fun-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #2563EB;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.4);
+      cursor: pointer;
+    }
+
+    input[type="range"].fun-slider::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #2563EB;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.4);
+      cursor: pointer;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .float-badge {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="pb-16">
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b-2 border-sky-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl sm:text-3xl float-badge" aria-hidden="true">🚀</span>
+        <div>
+          <h1 class="font-display font-bold text-base sm:text-xl text-slate-900 leading-tight">
+            未來生活大冒險：薪資與生活費計算機
+          </h1>
+          <p class="text-xs text-slate-500 hidden sm:block">
+            國小五年級理財 × 職涯探索互動小幫手
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm font-bold">
+        <div class="bg-amber-50 border border-amber-300 text-amber-900 px-2.5 py-1.5 rounded-2xl">
+          <span>💼 薪水：</span>
+          <span id="top-salary" class="text-amber-700">$58,000</span>
+        </div>
+        <div class="bg-rose-50 border border-rose-300 text-rose-900 px-2.5 py-1.5 rounded-2xl">
+          <span>🧾 花費：</span>
+          <span id="top-expense" class="text-rose-600">$0</span>
+        </div>
+        <div id="top-balance-pill" class="bg-emerald-50 border border-emerald-300 text-emerald-900 px-2.5 py-1.5 rounded-2xl">
+          <span id="top-balance-label">✨ 結餘：</span>
+          <span id="top-balance">$0</span>
+        </div>
+        <button
+          id="btn-open-window"
+          type="button"
+          onclick="openInNewWindow()"
+          class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-3 py-1.5 rounded-2xl shadow transition"
+          title="在獨立全螢幕新視窗開啟"
+        >
+          <span aria-hidden="true">🖥️</span>
+          <span id="btn-open-window-label">另開視窗</span>
+        </button>
+      </div>
+    </div>
+
+    <nav aria-label="冒險關卡" class="bg-sky-50/90 border-t border-sky-100">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex items-center gap-1.5 sm:gap-2 overflow-x-auto text-xs sm:text-sm font-bold">
+        <button type="button" onclick="scrollToSection('sec-jobs')" class="step-nav-btn shrink-0 px-3 py-1.5 rounded-xl bg-violet-600 text-white border border-violet-700 hover:bg-violet-500 transition">
+          💼 1. 挑職業看薪水（18項）
+        </button>
+        <button type="button" onclick="scrollToSection('sec-room')" class="step-nav-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-sky-800 border border-sky-200 hover:bg-sky-100 transition">
+          🏠 2. 住在哪裡（坪數）
+        </button>
+        <button type="button" onclick="scrollToSection('sec-utilities')" class="step-nav-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-sky-800 border border-sky-200 hover:bg-sky-100 transition">
+          ⚡ 3. 水電・第四台・網路
+        </button>
+        <button type="button" onclick="scrollToSection('sec-meals')" class="step-nav-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-sky-800 border border-sky-200 hover:bg-sky-100 transition">
+          🍱 4. 三餐 × 30天
+        </button>
+        <button type="button" onclick="scrollToSection('sec-life')" class="step-nav-btn shrink-0 px-3 py-1.5 rounded-xl bg-white text-sky-800 border border-sky-200 hover:bg-sky-100 transition">
+          🎒 5. 衣・行・育・樂
+        </button>
+        <button type="button" onclick="scrollToSection('sec-summary')" class="step-nav-btn shrink-0 px-3 py-1.5 rounded-xl bg-amber-400 text-slate-900 border border-amber-500 hover:bg-amber-300 transition">
+          📊 6. 未來結算報告
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-6 space-y-8">
+    <div id="window-launch-notice" class="hidden rounded-2xl bg-sky-50 border-2 border-sky-300 px-4 py-3 text-xs sm:text-sm font-bold text-sky-950 flex flex-wrap items-center justify-between gap-2">
+      <span id="window-launch-message"></span>
+      <button type="button" onclick="document.getElementById('window-launch-notice').classList.add('hidden')" class="text-sky-700 underline">關閉提示</button>
+    </div>
+
+    <section class="card-pop rounded-3xl p-5 sm:p-7 bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-500 text-white border-none">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div class="lg:col-span-8 space-y-2.5">
+          <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold">
+            <span>🌟 五年級理財特訓營</span>
+            <span>・</span>
+            <span>長大後一個人生活，錢夠用嗎？</span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold leading-snug">
+            先選未來的職業與薪水，再規劃你想住的房間、每天吃什麼！
+          </h2>
+          <p class="text-sm sm:text-base text-sky-50 leading-relaxed">
+            有了經濟基礎，才能挑選自己的生活！先從 <strong>18 種職業與類別篩選</strong>挑出你的收入起點，再依序安排房租、水電/網路/第四台、三餐（<strong>× 30 天</strong>）與衣行育樂，最後看看能不能存下錢。
+          </p>
+        </div>
+        <div class="lg:col-span-4 bg-white/15 backdrop-blur rounded-2xl p-4 border border-white/25 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-200">快速體驗小按鈕</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="applyPreset('student')" class="px-3 py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-900 font-bold text-xs sm:text-sm shadow transition">
+              🎒 省錢實習生模式
+            </button>
+            <button type="button" onclick="applyPreset('balanced')" class="px-3 py-2 rounded-xl bg-emerald-300 hover:bg-emerald-200 text-slate-900 font-bold text-xs sm:text-sm shadow transition">
+              ⚖️ 均衡生活模式
+            </button>
+            <button type="button" onclick="applyPreset('foodie')" class="px-3 py-2 rounded-xl bg-rose-300 hover:bg-rose-200 text-slate-900 font-bold text-xs sm:text-sm shadow transition">
+              🍔 美食享受模式
+            </button>
+          </div>
+          <button
+            type="button"
+            onclick="openInNewWindow()"
+            class="w-full mt-1 px-3 py-2 rounded-xl bg-white text-blue-700 hover:bg-sky-50 font-bold text-xs sm:text-sm shadow transition"
+          >
+            🖥️ 部落格框框太小？點我另開全螢幕視窗
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-jobs" class="card-pop rounded-3xl p-5 sm:p-7 space-y-6 border-2 border-violet-200">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-slate-100 pb-4">
+        <div>
+          <span class="inline-block bg-violet-600 text-white font-bold text-xs px-3 py-1 rounded-full mb-1.5">
+            關卡 1 ・ 經濟基礎起點（共 18 種多元職業）
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+            💼 先挑未來的職業！看看你的薪水與基礎
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">
+            先點選上方「職業類別」篩選並選定一份工作，確認每月收入後，再往下挑選你負擔得起的生活品質！
+          </p>
+        </div>
+        <div id="job-category-filters" class="flex flex-wrap gap-1.5"></div>
+      </div>
+      <div id="jobs-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+
+    <section id="sec-room" class="card-pop rounded-3xl p-5 sm:p-7 space-y-6">
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
+        <div>
+          <span class="inline-block bg-sky-100 text-sky-800 font-bold text-xs px-3 py-1 rounded-full mb-1.5">
+            關卡 2 ・ 住宿空間與房租（不含水電/網路/第四台）
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+            🏠 房間有多大？用「我們的教室」比一比！
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">
+            長大租房子時，「坪數」太抽象了。我們先用大家每天上課的教室當比例尺，再挑出你想住的房型與月租！
+          </p>
+        </div>
+        <a
+          href="https://rent.591.com.tw/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-bold px-4 py-3 rounded-2xl shadow-md shadow-orange-200 transition text-sm"
+        >
+          <span class="text-lg" aria-hidden="true">🔗</span>
+          <div class="text-left">
+            <div>前往 591 租屋網查行情</div>
+            <div class="text-[11px] font-normal text-orange-100">看實際房間坪數與現在租金</div>
+          </div>
+        </a>
+      </div>
+
+      <div class="bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-base sm:text-lg text-amber-950 flex items-center gap-2">
+              <span>📏</span>
+              <span>「教室大小參考尺」：1 坪到底有多大？</span>
+            </h3>
+            <p class="text-xs sm:text-sm text-amber-900 mt-1 leading-relaxed">
+              台灣一般國民小學普通教室大約 <strong>27～34 坪</strong>（約 <strong>90～112.5 平方公尺</strong>，含走廊設計基準約 90～112.5 ㎡；日常比喻常說<strong>約 30 坪</strong>，實際依各校校舍設計基準而不同）。
+              <br />
+              <strong>1 坪</strong>大約是「兩張雙人床」或「教室裡一小塊放書櫃＋書桌的角落」（約 3.3 平方公尺）。
+            </p>
+          </div>
+          <div class="shrink-0 bg-white border border-amber-300 rounded-2xl px-4 py-2.5 text-center">
+            <div class="text-xs text-slate-500 font-bold">參考教室基準</div>
+            <div class="font-display text-xl font-bold text-amber-700">約 27～34 坪</div>
+            <div class="text-[11px] text-slate-500">（約 90～112.5 ㎡，常以約 30 坪比喻）</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1.5">
+            <span>🏫 想像整間教室（約 30 坪參考比例）</span>
+            <span id="room-ratio-text" class="text-blue-700">目前所選房型約佔教室 1/9～1/5</span>
+          </div>
+          <div id="classroom-visual-bar" class="w-full h-9 rounded-2xl bg-slate-200 overflow-hidden flex border-2 border-slate-300 relative"></div>
+          <p class="text-xs text-slate-600 mt-1.5">
+            💡 591 租屋網小提醒：點開 <strong>591 租屋網</strong> 後，可以選「台北市」或「新北市」（例如板橋、三重、永和、大安、中正），看看現在「雅房、分租套房、獨立套房」大概幾坪、一個月多少錢；<strong>雙北市中心或捷運站旁常會比一般行情更高</strong>，把租金調成最接近的行情看看吧！
+          </p>
+        </div>
+      </div>
+
+      <div id="room-types-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+      <div id="room-slider-panel" class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div>
+            <span id="selected-room-badge" class="text-xs font-bold bg-blue-600 text-white px-2.5 py-0.5 rounded-full">
+              已選：雅房
+            </span>
+            <span id="selected-room-desc" class="text-xs sm:text-sm text-slate-700 ml-2">
+              只算「房租本身」，水電、網路、第四台在下一關分開算！
+            </span>
+          </div>
+          <div class="font-display text-2xl font-bold text-blue-700">
+            月租 <span id="room-rent-display">$10,500</span> / 月
+          </div>
+        </div>
+
+        <input
+          id="room-rent-slider"
+          type="range"
+          min="7000"
+          max="16000"
+          step="100"
+          value="10500"
+          class="w-full fun-slider my-2"
+          aria-label="調整每月房租金額"
+        />
+        <div class="flex justify-between text-xs font-bold text-slate-500">
+          <span id="room-min-label">最低參考：$7,000</span>
+          <div class="flex gap-2">
+            <button type="button" onclick="setRoomRentPreset('low')" class="px-2.5 py-0.5 rounded-lg bg-white border border-sky-300 text-sky-800 hover:bg-sky-100">便宜區間</button>
+            <button type="button" onclick="setRoomRentPreset('mid')" class="px-2.5 py-0.5 rounded-lg bg-white border border-sky-300 text-sky-800 hover:bg-sky-100">中間行情</button>
+            <button type="button" onclick="setRoomRentPreset('high')" class="px-2.5 py-0.5 rounded-lg bg-white border border-sky-300 text-sky-800 hover:bg-sky-100">較高行情</button>
+          </div>
+          <span id="room-max-label">最高參考：$16,000</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-utilities" class="card-pop rounded-3xl p-5 sm:p-7 space-y-6">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="inline-block bg-emerald-100 text-emerald-800 font-bold text-xs px-3 py-1 rounded-full mb-1.5">
+          關卡 3 ・ 居家與手機帳單（與關卡 2 的房租分開計算）
+        </span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+          ⚡ 水電費、第四台、家用網路與手機網路要多少？
+        </h2>
+        <p class="text-sm text-slate-600 mt-1">
+          租屋時，很多房東不會把水電、第四台、家用網路或手機費包在房租裡。<strong>家用網路</strong>是大家或自己在房間連的固網 Wi-Fi；<strong>手機網路</strong>則是出門在外也能上網的行動門號費，兩者要分開算喔！
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="bg-amber-50/50 border-2 border-amber-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base sm:text-lg text-slate-900">💧⚡ 水電費</h3>
+            <span id="water-elec-amount" class="font-display font-bold text-amber-700 text-lg">$2,200/月</span>
+          </div>
+          <p class="text-xs text-slate-600">包含自來水費與電費（夏天吹冷氣、冬天用熱水器都會影響電費喔！）。</p>
+          <div id="water-elec-options" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-purple-50/50 border-2 border-purple-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base sm:text-lg text-slate-900">📺 第四台（有線電視）</h3>
+            <span id="cable-amount" class="font-display font-bold text-purple-700 text-lg">$510/月</span>
+          </div>
+          <p class="text-xs text-slate-600">參考台灣有線電視常見收費行情（基本頻道月費約 $450～$530，部分業者亦有經濟組/低價組方案）。</p>
+          <div id="cable-options" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-sky-50/50 border-2 border-sky-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base sm:text-lg text-slate-900">📡 家用網路 / 組合</h3>
+            <span id="internet-amount" class="font-display font-bold text-sky-700 text-lg">$799/月</span>
+          </div>
+          <p class="text-xs text-slate-600">家裡或房間連的固網 Wi-Fi／寬頻（參考台灣寬頻與搭售行情，約 $500～$1,199/月）。</p>
+          <div id="internet-options" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-teal-50/60 border-2 border-teal-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base sm:text-lg text-teal-950">📱 手機網路費</h3>
+            <span id="mobile-amount" class="font-display font-bold text-teal-700 text-lg">$600/月</span>
+          </div>
+          <p class="text-xs text-slate-600">出門在外滑手機、傳 LINE、查地圖的行動門號費（與家裡 Wi-Fi 不同）。</p>
+          <div id="mobile-options" class="space-y-2"></div>
+
+          <div id="mobile-custom-box" class="hidden bg-white border-2 border-teal-400 rounded-xl p-2.5 space-y-1.5">
+            <label for="mobile-custom-input" class="block text-xs font-bold text-teal-900">
+              ✏️ 自訂手機月租費（NT$ / 月）
+            </label>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-500">NT$</span>
+              <input
+                id="mobile-custom-input"
+                type="number"
+                min="0"
+                max="10000"
+                step="10"
+                value="499"
+                class="w-full rounded-lg border border-teal-300 px-2.5 py-1.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-400"
+                placeholder="輸入每月金額"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm">
+          <span class="text-emerald-300 font-bold">💡 帳單小計：</span>
+          水電 + 第四台 + 家用網路 + 手機網路 ＝ 每月帳單支出
+        </div>
+        <div class="font-display text-xl sm:text-2xl font-bold text-amber-300">
+          <span id="utilities-total">$4,109</span> / 月
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-meals" class="card-pop rounded-3xl p-5 sm:p-7 space-y-6">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="inline-block bg-orange-100 text-orange-800 font-bold text-xs px-3 py-1 rounded-full mb-1.5">
+          關卡 4 ・ 每天吃什麼？（單日三餐 × 30 天）
+        </span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+          🍱 早餐 ＋ 午餐 ＋ 晚餐，一天要花多少錢？
+        </h2>
+        <p class="text-sm text-slate-600 mt-1">
+          請分別挑出你喜歡的<strong>早餐</strong>、<strong>午餐</strong>與<strong>晚餐</strong>。系統會先算出「<strong>一天總共花多少</strong>」，再自動乘以 <strong>30 天</strong>算成一個月的餐費！
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="bg-yellow-50/70 border-2 border-yellow-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-yellow-200 pb-2">
+            <h3 class="font-bold text-lg text-amber-900">🌅 早餐選擇</h3>
+            <span id="breakfast-price-badge" class="bg-amber-400 text-slate-900 font-display font-bold px-3 py-0.5 rounded-full text-sm">$60</span>
+          </div>
+          <div id="breakfast-options" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-orange-50/70 border-2 border-orange-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-orange-200 pb-2">
+            <h3 class="font-bold text-lg text-orange-900">☀️ 午餐選擇</h3>
+            <span id="lunch-price-badge" class="bg-orange-400 text-white font-display font-bold px-3 py-0.5 rounded-full text-sm">$115</span>
+          </div>
+          <div id="lunch-options" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-rose-50/70 border-2 border-rose-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-rose-200 pb-2">
+            <h3 class="font-bold text-lg text-rose-900">🌙 晚餐選擇</h3>
+            <span id="dinner-price-badge" class="bg-rose-500 text-white font-display font-bold px-3 py-0.5 rounded-full text-sm">$130</span>
+          </div>
+          <div id="dinner-options" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-r from-amber-100 via-orange-100 to-rose-100 border-2 border-orange-300 rounded-2xl p-4 sm:p-5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center text-center md:text-left">
+          <div class="bg-white/90 rounded-2xl p-3.5 border border-orange-200">
+            <div class="text-xs font-bold text-slate-500">① 單日三餐合計（早＋午＋晚）</div>
+            <div class="font-display text-2xl sm:text-3xl font-bold text-orange-600 mt-0.5">
+              <span id="daily-meal-sum">$305</span> <span class="text-sm font-sans text-slate-600">/ 天</span>
+            </div>
+            <div id="daily-meal-formula" class="text-xs text-slate-600 mt-1">$60 + $115 + $130 = $305</div>
+          </div>
+
+          <div class="bg-white/90 rounded-2xl p-3.5 border border-orange-200">
+            <div class="text-xs font-bold text-slate-500">② 乘以 30 天計算</div>
+            <div class="font-display text-xl sm:text-2xl font-bold text-slate-800 mt-1">
+              <span id="daily-meal-times-30">$305 × 30 天</span>
+            </div>
+            <div class="text-xs text-slate-500 mt-1">一個月大約 30 天，每天都要吃飯喔！</div>
+          </div>
+
+          <div class="bg-orange-600 text-white rounded-2xl p-3.5 shadow-md">
+            <div class="text-xs font-bold text-orange-100">③ 每月餐費總額</div>
+            <div class="font-display text-2xl sm:text-3xl font-bold mt-0.5">
+              <span id="monthly-meal-total">$9,150</span> <span class="text-sm font-sans">/ 月</span>
+            </div>
+            <div class="text-xs text-orange-100 mt-1">如果每天少喝一杯 $65 手搖飲，一個月可省 $1,950！</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-life" class="card-pop rounded-3xl p-5 sm:p-7 space-y-6">
+      <div class="border-b border-slate-100 pb-4">
+        <span class="inline-block bg-pink-100 text-pink-800 font-bold text-xs px-3 py-1 rounded-full mb-1.5">
+          關卡 5 ・ 穿搭交通、學習與娛樂生活
+        </span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+          🎒 衣・行・育・樂，每個月花多少？
+        </h2>
+        <p class="text-sm text-slate-600 mt-1">
+          除了住跟吃，出門搭車、買衣服洗髮精、買書上課、跟朋友玩或喝飲料也都是生活費！
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-pink-50/60 border-2 border-pink-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-lg text-pink-950">👕 衣：治裝與清潔用品</h3>
+            <span id="cloth-amount" class="font-display font-bold text-pink-700 text-lg">$1,500/月</span>
+          </div>
+          <div id="cloth-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <div class="bg-cyan-50/60 border-2 border-cyan-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-lg text-cyan-950">🚌 行：交通通勤</h3>
+            <span id="transport-amount" class="font-display font-bold text-cyan-700 text-lg">$1,200/月</span>
+          </div>
+          <div id="transport-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <div class="bg-indigo-50/60 border-2 border-indigo-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-lg text-indigo-950">📚 育：學習進修與書籍</h3>
+            <span id="edu-amount" class="font-display font-bold text-indigo-700 text-lg">$1,000/月</span>
+          </div>
+          <div id="edu-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <div class="bg-teal-50/60 border-2 border-teal-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-lg text-teal-950">🎮 樂：娛樂、手搖飲與聚會</h3>
+            <span id="fun-amount" class="font-display font-bold text-teal-700 text-lg">$2,200/月</span>
+          </div>
+          <div id="fun-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+
+      <div class="bg-slate-100 border border-slate-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm font-bold text-slate-700">🎒 衣＋行＋育＋樂 小計：</div>
+        <div class="font-display text-xl sm:text-2xl font-bold text-slate-900"><span id="life-total">$5,900</span> / 月</div>
+      </div>
+    </section>
+
+    <section id="sec-summary" class="card-pop rounded-3xl p-5 sm:p-7 space-y-6 border-2 border-blue-200">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <span class="inline-block bg-blue-100 text-blue-800 font-bold text-xs px-3 py-1 rounded-full mb-1.5">
+            關卡 6 ・ 未來生活財務成績單
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+            📊 你的未來生活收支總結報告
+          </h2>
+        </div>
+        <button
+          type="button"
+          onclick="copySummaryReport()"
+          class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-900 active:scale-95 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl transition"
+        >
+          <span>📋 複製我的報告文字</span>
+        </button>
+      </div>
+      <div id="copy-feedback" class="hidden text-xs sm:text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2"></div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+          <div class="text-xs font-bold text-amber-800">所選職業預估月薪</div>
+          <div id="sum-job-title" class="text-sm font-bold text-slate-900 mt-0.5">💻 軟體工程師</div>
+          <div id="sum-salary" class="font-display text-3xl font-bold text-amber-700 mt-1">$58,000</div>
+          <div id="sum-salary-range" class="text-xs text-slate-600 mt-1">參考月薪區間：$45,000～$90,000+</div>
+        </div>
+
+        <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4">
+          <div class="text-xs font-bold text-rose-800">每月生活總花費</div>
+          <div class="text-sm font-bold text-slate-900 mt-0.5">住＋帳單＋三餐30天＋衣行育樂</div>
+          <div id="sum-expense" class="font-display text-3xl font-bold text-rose-600 mt-1">$0</div>
+          <div class="text-xs text-slate-600 mt-1">每一筆都幫你分開算清楚囉！</div>
+        </div>
+
+        <div id="sum-balance-card" class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4">
+          <div id="sum-balance-title" class="text-xs font-bold text-emerald-800">每月結餘（可以存起來！）</div>
+          <div id="sum-balance-sub" class="text-sm font-bold text-slate-900 mt-0.5">薪水扣掉花費還剩</div>
+          <div id="sum-balance" class="font-display text-3xl font-bold text-emerald-700 mt-1">$0</div>
+          <div id="sum-savings-rate" class="text-xs text-emerald-800 font-bold mt-1">結餘比例：0%</div>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3">
+        <h3 class="font-bold text-base sm:text-lg text-slate-900">🧾 每月花費去哪裡了？（明細拆解）</h3>
+        <div id="expense-breakdown-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm"></div>
+      </div>
+
+      <div id="advice-box" class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 sm:p-5 space-y-2">
+        <h3 id="advice-heading" class="font-bold text-lg text-sky-950">🌟 給五年級探險家的理財與生活小建議</h3>
+        <ul id="advice-list" class="list-disc pl-5 space-y-1.5 text-sm text-slate-700 leading-relaxed"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-3 sm:px-6 pt-6 text-center text-xs text-slate-500 space-y-1">
+    <p>本網頁為國小五年級理財與職涯探索互動教學工具，租金、水電、網路、第四台、餐費與薪資皆為生活估算與參考行情。</p>
+    <p>外部租屋參考網站：<a href="https://rent.591.com.tw/" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline font-bold">591 租屋網</a></p>
+  </footer>
+
+  <script>
+    const ROOM_TYPES = [
+      { id: 'shared_room', name: '雅房', icon: '🛏️', pyeongText: '約 3～6 坪', classroomRatio: '約教室的 1/9～1/5', ratioPercent: 16, minRent: 7000, maxRent: 16000, defaultRent: 10500, feature: '沒有獨立廁所與浴室，需要跟室友共用衛浴；雙北多落在約 $7,000～$16,000，新北或外圍較便宜、北市精華區常破萬。', note: '適合想先省房租的人；共用衛浴要注意打掃與排隊時間。' },
+      { id: 'sub_suite', name: '分租套房', icon: '🚪', pyeongText: '約 4～8 坪', classroomRatio: '約教室的 1/7～1/4', ratioPercent: 22, minRent: 10000, maxRent: 22000, defaultRent: 14500, feature: '有自己的房間與私人衛浴，但洗衣機或陽台可能共用；雙北常見約 $10,000～$22,000，新北約 1～1.5 萬上下、北市常在 1.4～2 萬左右。', note: '保有個人廁所與洗澡空間，是許多上班族與大學生常見選擇。' },
+      { id: 'studio', name: '獨立小套房', icon: '🏡', pyeongText: '約 6～12 坪', classroomRatio: '約教室的 1/5～2/5', ratioPercent: 30, minRent: 13000, maxRent: 28000, defaultRent: 18000, feature: '擁有獨立出入口與獨立衛浴，隱私度高；雙北常見約 $13,000～$28,000，新北約 1.3～1.8 萬起跳、北市市中心或新電梯套房常要 1.8～2.8 萬元。', note: '空間較寬裕、安靜不受干擾，但雙北房租與電費負擔也相當高。' }
+    ];
+
+    const WATER_ELEC_OPTIONS = [
+      { id: 'we_eco', label: '省電小資族', price: 1200, desc: '少吹冷氣、隨手關燈、省水習慣好' },
+      { id: 'we_normal', label: '一般日常用電', price: 2200, desc: '正常洗澡洗衣、夏天適度開冷氣' },
+      { id: 'we_heavy', label: '冷氣吹整天', price: 3500, desc: '怕熱常開冷氣、電器使用頻繁' }
+    ];
+
+    const CABLE_OPTIONS = [
+      { id: 'tv_none', label: '不裝第四台', price: 0, desc: '只看免費頻道或用手機/平板追劇' },
+      { id: 'tv_eco', label: '經濟組 / 精選頻道', price: 200, desc: '參考部分業者低價/經濟組合方案' },
+      { id: 'tv_basic', label: '基本有線電視', price: 510, desc: '參考台灣有線電視一般月費行情（約 $450～$530）' }
+    ];
+
+    const INTERNET_OPTIONS = [
+      { id: 'net_mobile', label: '不另裝家用固網（只靠手機/外出）', price: 0, desc: '房間沒拉固網寬頻，平常連手機熱點或公共 Wi-Fi' },
+      { id: 'net_300m', label: '家用光纖 150M～300M', price: 799, desc: '家裡固網 Wi-Fi，參考台灣寬頻行情（約 $500～$899/月）' },
+      { id: 'net_high', label: '500M～1G 高速光纖', price: 999, desc: '家用高速固網，打電動、直播、傳大檔案超順暢' },
+      { id: 'net_tv_combo', label: '家用網路＋第四台組合', price: 1099, desc: '有線電視＋固網寬頻一起辦（約 $899～$1,199/月）' }
+    ];
+
+    const MOBILE_PLAN_OPTIONS = [
+      { id: 'mob_light_299', label: '輕量上網方案（約 $299/月）', price: 299, desc: '適合家/校常有 Wi-Fi、傳 LINE 與查資料。' },
+      { id: 'mob_4g_600', label: '4G 吃到飽方案（預設 $600/月）', price: 600, desc: '日常滑社群、看影片、傳訊息夠用。' },
+      { id: 'mob_5g_799', label: '5G 中高量／吃到飽（約 $799/月）', price: 799, desc: '常看高畫質影片、玩手遊，或偶爾分享熱點。' },
+      { id: 'mob_5g_1399', label: '5G 不限速重度吃到飽（約 $1,399/月）', price: 1399, desc: '大量看片、開熱點、不想被限速。' },
+      { id: 'mob_custom', label: '自訂手機月租費', price: 499, isCustom: true, desc: '自己輸入每月手機網路費（NT$）。' }
+    ];
+
+    const BREAKFAST_OPTIONS = [
+      { id: 'bf_home', label: '在家簡單吃（吐司/牛奶/麥片）', price: 35, desc: '自己準備，最省錢又清爽' },
+      { id: 'bf_cvs', label: '超商御飯糰＋豆漿/牛奶', price: 55, desc: '拿了就走，快速方便' },
+      { id: 'bf_tw', label: '傳統早餐店（蛋餅/蘿蔔糕＋紅茶）', price: 60, desc: '台灣最常見的經典早餐組合' },
+      { id: 'bf_burger', label: '西式漢堡/吐司＋薯餅＋奶茶', price: 85, desc: '份量較足，點心飲料一起帶' },
+      { id: 'bf_brunch', label: '早午餐拼盤＋咖啡/特調', price: 165, desc: '假日或想好好坐下來吃一頓的享受' }
+    ];
+
+    const LUNCH_OPTIONS = [
+      { id: 'lu_noodle', label: '陽春麵 / 乾麵 / 滷肉飯＋小菜', price: 85, desc: '小吃店常見平價午餐' },
+      { id: 'lu_bento', label: '傳統便當（排骨/雞腿/控肉便當）', price: 115, desc: '有菜有肉又有飯，飽足感夠' },
+      { id: 'lu_ricebowl', label: '丼飯 / 咖哩飯 / 炒飯', price: 135, desc: '口味多變化，上班族與學生常吃' },
+      { id: 'lu_set', label: '簡餐 / 鍋燒意麵＋飲料或湯品', price: 165, desc: '內容較豐盛，花費也高一些' }
+    ];
+
+    const DINNER_OPTIONS = [
+      { id: 'di_home', label: '自己煮 / 買菜回家簡單煮', price: 95, desc: '自己下廚通常比天天外食省錢' },
+      { id: 'di_healthy', label: '健康餐盒 / 自助餐夾菜配飯', price: 130, desc: '可以自己挑蔬菜跟蛋白質' },
+      { id: 'di_hotpot', label: '小火鍋 / 涮涮鍋', price: 185, desc: '湯頭熱呼呼，肉片蔬菜一次滿足' },
+      { id: 'di_dining', label: '餐廳聚餐 / 日式拉麵 / 義式料理', price: 240, desc: '偶爾犒賞自己或跟朋友吃飯' }
+    ];
+
+    const CLOTH_OPTIONS = [
+      { id: 'cl_1000', label: '簡約基本款', price: 1000, desc: '只買必需衣物與基本洗沐用品' },
+      { id: 'cl_1500', label: '一般日常穿搭', price: 1500, desc: '適度添購衣服、鞋子與清潔用品' },
+      { id: 'cl_2400', label: '注重穿搭與保養', price: 2400, desc: '常挑新款服飾、運動鞋或保養品' },
+      { id: 'cl_3200', label: '時尚潮流享受', price: 3200, desc: '品牌服飾與配件預算較高' }
+    ];
+
+    const TRANSPORT_OPTIONS = [
+      { id: 'tr_walk', label: '走路 / 腳踏車為主', price: 500, desc: '住得近、少搭車，偶爾搭公車或捷運' },
+      { id: 'tr_transit', label: '捷運 / 公車 / TPASS 月票', price: 1200, desc: '大眾運輸通勤，安全又環保' },
+      { id: 'tr_scooter', label: '騎機車通勤（油錢＋保養）', price: 2200, desc: '機動性高，但要算油錢、機油與停車費' },
+      { id: 'tr_car', label: '開車或高鐵/跨縣市移動', price: 4500, desc: '油錢、停車費或長途車資花費較高' }
+    ];
+
+    const EDU_OPTIONS = [
+      { id: 'ed_500', label: '圖書館借書＋免費資源', price: 500, desc: '善用免費圖書館，只花少許文具或書費' },
+      { id: 'ed_1000', label: '每月買書＋線上學習', price: 1000, desc: '買科普/漫畫/文學書與學習課程' },
+      { id: 'ed_2500', label: '才藝班 / 語言或證照進修', price: 2500, desc: '固定上課或買專業課程提升技能' },
+      { id: 'ed_4000', label: '密集進修 / 多元才藝投資', price: 4000, desc: '投入較多預算在自我成長與技能培養' }
+    ];
+
+    const FUN_OPTIONS = [
+      { id: 'fn_800', label: '省錢娛樂（少喝飲料、多散步）', price: 800, desc: '偶爾一杯飲料或免費公園/運動' },
+      { id: 'fn_2200', label: '適度放鬆（手搖飲＋看電影/出遊）', price: 2200, desc: '兼顧生活樂趣與存錢計畫' },
+      { id: 'fn_3800', label: '豐富社交（常聚餐、看展、玩遊戲）', price: 3800, desc: '假日活動多，朋友聚會頻繁' },
+      { id: 'fn_5500', label: '高享受娛樂與旅遊基金', price: 5500, desc: '喜歡精彩生活與旅行，花費也較高' }
+    ];
+
+    const JOBS = [
+      { id: 'software_eng', title: '軟體工程師', category: '科技與數位', icon: '💻', startSalary: 43000, salary: 58000, yearsToAvg: 4, salaryRange: '$45,000～$90,000+', education: '大學資訊相關科系或自學／作品集', skills: '邏輯推理、寫程式、解決問題、英文閱讀', workCondition: '多在辦公室或遠端使用電腦工作，工時約 8～9 小時。' },
+      { id: 'ai_data_analyst', title: 'AI 與數據分析師', category: '科技與數位', icon: '🤖', startSalary: 46000, salary: 62000, yearsToAvg: 4, salaryRange: '$48,000～$95,000+', education: '大學統計、數學、資訊或相關理工科系', skills: '數學與圖表分析、程式語言、好奇心', workCondition: '常與數據、AI 工具和主管討論，多為平日白天上班。' },
+      { id: 'game_artist', title: '遊戲美術與動畫師', category: '創意與設計', icon: '🎨', startSalary: 35000, salary: 44000, yearsToAvg: 5, salaryRange: '$36,000～$68,000', education: '高中職或大學設計、多媒體、美術科系', skills: '繪畫基礎、色彩與構圖感、2D/3D 軟體', workCondition: '需長時間盯著螢幕畫圖與修稿，上市前可能較忙。' },
+      { id: 'graphic_designer', title: '平面與品牌設計師', category: '創意與設計', icon: '✏️', startSalary: 33000, salary: 40000, yearsToAvg: 5, salaryRange: '$34,000～$60,000', education: '設計相關科系或完整作品集', skills: '美感與排版、傾聽需求、時間管理', workCondition: '製作海報、包裝、網站視覺，多為日間工作。' },
+      { id: 'nurse', title: '護理師', category: '醫療與照護', icon: '🩺', startSalary: 43000, salary: 52000, yearsToAvg: 4, salaryRange: '$45,000～$75,000', education: '護專或大學護理系畢業並通過國考', skills: '細心與耐心、抗壓性、觀察力、同理心', workCondition: '在醫院或診所照顧病人，多採三班制或輪班。' },
+      { id: 'pharmacist', title: '藥師', category: '醫療與照護', icon: '💊', startSalary: 55000, salary: 65000, yearsToAvg: 3, salaryRange: '$55,000～$90,000', education: '大學藥學系畢業並通過國考', skills: '化學與藥理知識、高度專注、衛教說明', workCondition: '核對處方與說明用藥，需輪班或排休，工作嚴謹。' },
+      { id: 'elem_teacher', title: '國小老師', category: '教育與社福', icon: '🍎', startSalary: 42000, salary: 50000, yearsToAvg: 6, salaryRange: '$45,000～$70,000+', education: '大學師資培育學程／教育系畢業並通過甄試', skills: '喜歡小孩、耐心與愛心、表達能力、備課', workCondition: '白天在校陪伴學生，放學後需備課、改作業與聯繫家長。' },
+      { id: 'social_worker', title: '社工師', category: '教育與社福', icon: '🤝', startSalary: 35000, salary: 41000, yearsToAvg: 6, salaryRange: '$36,000～$55,000', education: '大學社會工作相關科系畢業', skills: '同理心、傾聽與溝通、危機處理', workCondition: '協助家庭或弱勢族群解決困難，需訪視與寫紀錄。' },
+      { id: 'chef', title: '餐廳廚師 / 料理師', category: '餐飲與旅宿', icon: '👨‍🍳', startSalary: 33000, salary: 42000, yearsToAvg: 6, salaryRange: '$35,000～$65,000+', education: '餐飲科系或從廚房學徒做起', skills: '刀工與火候、耐高溫與體力、出餐速度', workCondition: '午晚餐尖峰非常忙碌，常需久站、輪班。' },
+      { id: 'baker_pastry', title: '烘焙與甜點師傅', category: '餐飲與旅宿', icon: '🥐', startSalary: 32000, salary: 39000, yearsToAvg: 6, salaryRange: '$33,000～$58,000', education: '餐飲烘焙科系或烘焙坊學徒', skills: '精準秤量、耐心、創意造型、早起體力', workCondition: '麵包店常需清晨開工烤麵包，甜點店需細心備料。' },
+      { id: 'civil_engineer', title: '土木與建築工程師', category: '工程與營造', icon: '🏗️', startSalary: 41000, salary: 54000, yearsToAvg: 5, salaryRange: '$43,000～$80,000', education: '大學土木、建築或營建相關科系', skills: '看懂圖面、空間概念、安全意識、協調', workCondition: '需往返工地與辦公室，注意工地安全與進度。' },
+      { id: 'electrician_tech', title: '水電與機電技術人員', category: '工程與營造', icon: '🔧', startSalary: 35000, salary: 46000, yearsToAvg: 5, salaryRange: '$38,000～$75,000+', education: '高中職電機/冷凍空調/機械科系或職訓', skills: '動手實作、電路原理、細心安全', workCondition: '幫家庭或大樓裝修與維修設備，技術越純熟越搶手。' },
+      { id: 'police_fire', title: '警察 / 消防員', category: '公職與安全', icon: '🚒', startSalary: 50000, salary: 60000, yearsToAvg: 4, salaryRange: '$52,000～$80,000+', education: '警專、警大或公務人員考試受訓', skills: '良好體能、冷靜判斷、正義感、團隊紀律', workCondition: '24 小時輪班待命守護治安與救災，福利穩定。' },
+      { id: 'accountant', title: '會計與財務人員', category: '商業與管理', icon: '📊', startSalary: 35000, salary: 43000, yearsToAvg: 5, salaryRange: '$36,000～$65,000', education: '大學會計、財務金融或商管科系', skills: '對數字敏銳、細心謹慎、熟悉試算表', workCondition: '整理帳目、報稅與預算，結算期間較忙。' },
+      { id: 'marketing_pm', title: '行銷企劃專員', category: '商業與管理', icon: '📣', startSalary: 34000, salary: 41000, yearsToAvg: 5, salaryRange: '$35,000～$62,000', education: '大學行銷、傳播、企管相關科系', skills: '洞察流行趨勢、寫文案、溝通協調', workCondition: '想點子、辦活動、經營社群，跨部門合作多。' },
+      { id: 'pilot_flight', title: '飛機駕駛 / 航空人員', category: '交通與物流', icon: '✈️', startSalary: 70000, salaryRange: '$75,000～$200,000+', education: '大學學歷並通過航空公司嚴格培訓與體檢', skills: '高度專注、冷靜、英文溝通、飛安規範', workCondition: '排班飛行、跨時區作息，薪資高但門檻也很高。' },
+      { id: 'vet', title: '獸醫師', category: '醫療與照護', icon: '🐾', startSalary: 43000, salary: 55000, yearsToAvg: 5, salaryRange: '$45,000～$85,000+', education: '大學獸醫學系畢業並通過獸醫師考試', skills: '愛護動物、觀察力、醫學知識、安撫飼主', workCondition: '看診、打預防針或手術，需輪班或處理急診。' },
+      { id: 'barista_cafe', title: '咖啡師與店務營運', category: '餐飲與旅宿', icon: '☕', startSalary: 31000, salary: 36000, yearsToAvg: 4, salaryRange: '$31,000～$50,000', education: '高中職或大學不拘，重視實作練習', skills: '味覺辨識、沖煮拉花、親切招呼、清潔', workCondition: '需排班早起或晚班收店，假日客人較多。' }
+    ];
+
+    const state = {
+      roomTypeId: 'shared_room',
+      roomRent: 10500,
+      waterElecId: 'we_normal',
+      cableId: 'tv_basic',
+      internetId: 'net_300m',
+      mobilePlanId: 'mob_4g_600',
+      mobileCustomAmount: 499,
+      breakfastId: 'bf_tw',
+      lunchId: 'lu_bento',
+      dinnerId: 'di_healthy',
+      clothId: 'cl_1500',
+      transportId: 'tr_transit',
+      eduId: 'ed_1000',
+      funId: 'fn_2200',
+      jobId: 'software_eng',
+      jobCategory: '全部'
+    };
+
+    function formatTWD(num) {
+      return '$' + Math.round(Number(num) || 0).toLocaleString('zh-TW');
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      window.scrollTo({
+        top: Math.max(0, el.getBoundingClientRect().top + window.pageYOffset - 112),
+        behavior: 'smooth'
+      });
+    }
+
+    function getSerializableState() {
+      return {
+        roomTypeId: state.roomTypeId,
+        roomRent: state.roomRent,
+        waterElecId: state.waterElecId,
+        cableId: state.cableId,
+        internetId: state.internetId,
+        mobilePlanId: state.mobilePlanId,
+        mobileCustomAmount: state.mobileCustomAmount,
+        breakfastId: state.breakfastId,
+        lunchId: state.lunchId,
+        dinnerId: state.dinnerId,
+        clothId: state.clothId,
+        transportId: state.transportId,
+        eduId: state.eduId,
+        funId: state.funId,
+        jobId: state.jobId,
+        jobCategory: state.jobCategory
+      };
+    }
+
+    function restoreStateFromWindow() {
+      try {
+        const rawAttr = document.documentElement.getAttribute('data-initial-state');
+        let parsed = null;
+        if (rawAttr) {
+          parsed = JSON.parse(decodeURIComponent(rawAttr));
+        } else if (window.location.hash && window.location.hash.startsWith('#state=')) {
+          parsed = JSON.parse(decodeURIComponent(window.location.hash.slice(7)));
+        }
+        if (parsed && typeof parsed === 'object') {
+          Object.assign(state, parsed);
+        }
+      } catch (_) {}
+    }
+
+    function buildStandaloneHtmlWithState() {
+      const encodedState = encodeURIComponent(JSON.stringify(getSerializableState()));
+      const clone = document.documentElement.cloneNode(true);
+      clone.setAttribute('data-initial-state', encodedState);
+      const notice = clone.querySelector('#window-launch-notice');
+      if (notice) notice.classList.add('hidden');
+      return '<!DOCTYPE html>\n' + clone.outerHTML;
+    }
+
+    function openInNewWindow() {
+      const notice = document.getElementById('window-launch-notice');
+      const msg = document.getElementById('window-launch-message');
+      const externalUrl = '';
+
+      try {
+        const stateHash = '#state=' + encodeURIComponent(JSON.stringify(getSerializableState()));
+
+        if (externalUrl) {
+          const targetUrl = externalUrl.includes('#') ? externalUrl : externalUrl + stateHash;
+          const opened = window.open(targetUrl, '_blank', 'noopener,noreferrer');
+          notice.classList.remove('hidden');
+          msg.textContent = opened
+            ? '✅ 已在獨立全螢幕新視窗開啟（已帶入目前選擇）！'
+            : '⚠️ 瀏覽器擋住了新視窗，請允許彈出視窗後再點一次。';
+          return;
+        }
+
+        const htmlDoc = buildStandaloneHtmlWithState();
+        const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+        const blobUrl = URL.createObjectURL(blob);
+        let newWin = window.open(blobUrl, '_blank', 'noopener,noreferrer');
+
+        if (!newWin) {
+          const dataUrl = 'data:text/html;charset=utf-8,' + encodeURIComponent(htmlDoc);
+          newWin = window.open(dataUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        notice.classList.remove('hidden');
+        if (!newWin) {
+          msg.innerHTML =
+            '⚠️ 瀏覽器或嵌入框阻擋了彈出視窗。請允許彈出視窗後再按一次，或改用「<a href="' +
+            blobUrl +
+            '" download="未來生活大冒險計算機.html" class="underline text-blue-700">下載完整 HTML 檔</a>」在本機全螢幕開啟。';
+          return;
+        }
+
+        msg.textContent = '✅ 已外開完整獨立全螢幕視窗，並同步保留你目前的選擇！';
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+      } catch (err) {
+        notice.classList.remove('hidden');
+        msg.textContent = '⚠️ 無法自動外開視窗，建議將網頁部署到公開網址後直接開啟。';
+      }
+    }
+
+    function renderJobsSection() {
+      const categories = ['全部', ...Array.from(new Set(JOBS.map((j) => j.category)))];
+      document.getElementById('job-category-filters').innerHTML = categories.map((cat) => {
+        const count = cat === '全部' ? JOBS.length : JOBS.filter((j) => j.category === cat).length;
+        const active = state.jobCategory === cat;
+        return `
+          <button type="button" onclick="selectJobCategory('${cat}')" class="px-3 py-1 rounded-full text-xs font-bold border transition ${active ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-violet-50'}">
+            ${cat}（${count}）
+          </button>
+        `;
+      }).join('');
+
+      const list = state.jobCategory === '全部' ? JOBS : JOBS.filter((j) => j.category === state.jobCategory);
+      document.getElementById('jobs-grid').innerHTML = list.map((job) => {
+        const active = job.id === state.jobId;
+        return `
+          <div role="button" tabindex="0" onclick="selectJob('${job.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectJob('${job.id}');}" class="choice-card cursor-pointer rounded-2xl p-4 border-2 flex flex-col justify-between ${active ? 'bg-violet-50/90 border-violet-600 ring-2 ring-violet-200' : 'bg-white border-slate-200 hover:border-violet-300'}">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-2xl" aria-hidden="true">${job.icon}</span>
+                  <div>
+                    <h3 class="font-bold text-base sm:text-lg text-slate-900 leading-tight">${job.title}</h3>
+                    <span class="inline-block text-[11px] font-bold bg-violet-100 text-violet-800 px-2 py-0.5 rounded-full mt-0.5">${job.category}</span>
+                  </div>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${active ? 'bg-violet-600 text-white' : 'bg-amber-100 text-amber-900'}">${active ? '✓ 已選中' : '點我試算'}</span>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="text-xs font-bold text-amber-900">平均月薪（試算基準）</span>
+                  <span class="font-display text-xl font-bold text-amber-700">${formatTWD(job.salary)}</span>
+                </div>
+                <div class="text-[11px] text-amber-800 mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
+                  <span>🌱 起薪：<strong>${formatTWD(job.startSalary)}</strong></span>
+                  <span>⏱️ 達平均：約 <strong>${job.yearsToAvg} 年</strong></span>
+                </div>
+                <div class="text-[11px] text-amber-800 mt-0.5">參考區間：${job.salaryRange}</div>
+              </div>
+              <div class="text-xs text-slate-700 space-y-1.5 leading-relaxed">
+                <p><strong class="text-slate-900">🎓 學歷與門檻：</strong>${job.education}</p>
+                <p><strong class="text-slate-900">💪 基本能力：</strong>${job.skills}</p>
+                <p><strong class="text-slate-900">⏰ 工作狀況與時間：</strong>${job.workCondition}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectJobCategory(cat) { state.jobCategory = cat; renderJobsSection(); }
+    function selectJob(jobId) { state.jobId = jobId; renderJobsSection(); updateAllCalculations(); }
+
+    function renderRoomSection() {
+      const selectedRoom = ROOM_TYPES.find((r) => r.id === state.roomTypeId) || ROOM_TYPES[0];
+      document.getElementById('room-types-grid').innerHTML = ROOM_TYPES.map((room) => {
+        const active = room.id === state.roomTypeId;
+        return `
+          <button type="button" onclick="selectRoomType('${room.id}')" class="choice-card text-left rounded-2xl p-4 border-2 flex flex-col justify-between ${active ? 'bg-sky-50 border-blue-600 ring-2 ring-blue-200' : 'bg-white border-slate-200 hover:border-sky-300'}">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-2xl" aria-hidden="true">${room.icon}</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${active ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}">${room.pyeongText}</span>
+              </div>
+              <h3 class="font-bold text-lg text-slate-900">${room.name}</h3>
+              <p class="text-xs font-bold text-blue-700 mt-0.5">${room.classroomRatio}</p>
+              <p class="text-xs text-slate-600 mt-2 leading-relaxed">${room.feature}</p>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 text-xs">
+              <div class="font-bold text-slate-800">月租參考：${formatTWD(room.minRent)}～${formatTWD(room.maxRent)}</div>
+              <div class="text-slate-500 mt-0.5">${room.note}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const slider = document.getElementById('room-rent-slider');
+      slider.min = selectedRoom.minRent;
+      slider.max = selectedRoom.maxRent;
+      slider.value = state.roomRent;
+
+      document.getElementById('selected-room-badge').textContent = `已選：${selectedRoom.name}（${selectedRoom.pyeongText}）`;
+      document.getElementById('room-rent-display').textContent = formatTWD(state.roomRent);
+      document.getElementById('room-min-label').textContent = `最低參考：${formatTWD(selectedRoom.minRent)}`;
+      document.getElementById('room-max-label').textContent = `最高參考：${formatTWD(selectedRoom.maxRent)}`;
+      document.getElementById('room-ratio-text').textContent = `「${selectedRoom.name}（${selectedRoom.pyeongText}）」約佔教室 ${selectedRoom.classroomRatio}`;
+
+      document.getElementById('classroom-visual-bar').innerHTML = `
+        <div style="width:${selectedRoom.ratioPercent}%" class="bg-blue-500 text-white text-xs font-bold flex items-center justify-center px-2 truncate">${selectedRoom.name}（${selectedRoom.pyeongText}）</div>
+        <div style="width:${100 - selectedRoom.ratioPercent}%" class="bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center px-2 truncate">教室其餘空間（約 27～34 坪基準）</div>
+      `;
+    }
+
+    function selectRoomType(roomId) {
+      const target = ROOM_TYPES.find((r) => r.id === roomId);
+      if (!target) return;
+      state.roomTypeId = target.id;
+      state.roomRent = target.defaultRent;
+      renderRoomSection();
+      updateAllCalculations();
+    }
+
+    function setRoomRentPreset(level) {
+      const room = ROOM_TYPES.find((r) => r.id === state.roomTypeId) || ROOM_TYPES[0];
+      state.roomRent = level === 'low' ? room.minRent : level === 'high' ? room.maxRent : room.defaultRent;
+      renderRoomSection();
+      updateAllCalculations();
+    }
+
+    function getMobileMonthlyCost() {
+      const plan = MOBILE_PLAN_OPTIONS.find((o) => o.id === state.mobilePlanId) || MOBILE_PLAN_OPTIONS[1];
+      return plan.isCustom ? Math.max(0, Math.round(Number(state.mobileCustomAmount) || 0)) : plan.price;
+    }
+
+    function renderOptionList(containerId, options, selectedId, fnName, activeStyle) {
+      document.getElementById(containerId).innerHTML = options.map((opt) => `
+        <button type="button" onclick="${fnName}('${opt.id}')" class="choice-card w-full text-left rounded-xl p-2.5 border-2 transition ${opt.id === selectedId ? `${activeStyle.activeBg} ${activeStyle.activeBorder} shadow-sm` : 'bg-white border-slate-200 hover:border-slate-300'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-xs sm:text-sm text-slate-900">${opt.label}</span>
+            <span class="font-display font-bold text-xs sm:text-sm shrink-0 text-slate-900">${formatTWD(opt.price)}/月</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">${opt.desc}</p>
+        </button>
+      `).join('');
+    }
+
+    function renderUtilitiesSection() {
+      const we = WATER_ELEC_OPTIONS.find((o) => o.id === state.waterElecId) || WATER_ELEC_OPTIONS[1];
+      const cb = CABLE_OPTIONS.find((o) => o.id === state.cableId) || CABLE_OPTIONS[2];
+      const net = INTERNET_OPTIONS.find((o) => o.id === state.internetId) || INTERNET_OPTIONS[1];
+      const mobPlan = MOBILE_PLAN_OPTIONS.find((o) => o.id === state.mobilePlanId) || MOBILE_PLAN_OPTIONS[1];
+      const mobCost = getMobileMonthlyCost();
+
+      document.getElementById('water-elec-amount').textContent = formatTWD(we.price) + '/月';
+      document.getElementById('cable-amount').textContent = formatTWD(cb.price) + '/月';
+      document.getElementById('internet-amount').textContent = formatTWD(net.price) + '/月';
+      document.getElementById('mobile-amount').textContent = formatTWD(mobCost) + '/月';
+
+      renderOptionList('water-elec-options', WATER_ELEC_OPTIONS, state.waterElecId, 'selectWaterElec', { activeBg: 'bg-amber-100/90', activeBorder: 'border-amber-500' });
+      renderOptionList('cable-options', CABLE_OPTIONS, state.cableId, 'selectCable', { activeBg: 'bg-purple-100/90', activeBorder: 'border-purple-500' });
+      renderOptionList('internet-options', INTERNET_OPTIONS, state.internetId, 'selectInternet', { activeBg: 'bg-sky-100/90', activeBorder: 'border-sky-500' });
+
+      document.getElementById('mobile-options').innerHTML = MOBILE_PLAN_OPTIONS.map((opt) => `
+        <button type="button" onclick="selectMobilePlan('${opt.id}')" class="choice-card w-full text-left rounded-xl p-2.5 border-2 transition ${opt.id === state.mobilePlanId ? 'bg-teal-100/90 border-teal-500 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-xs sm:text-sm text-slate-900">${opt.label}</span>
+            <span class="font-display font-bold text-xs sm:text-sm shrink-0 text-slate-900">${formatTWD(opt.isCustom ? mobCost : opt.price)}/月</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">${opt.desc}</p>
+        </button>
+      `).join('');
+
+      const box = document.getElementById('mobile-custom-box');
+      const inp = document.getElementById('mobile-custom-input');
+      if (mobPlan.isCustom) {
+        box.classList.remove('hidden');
+        if (document.activeElement !== inp) inp.value = state.mobileCustomAmount;
+      } else {
+        box.classList.add('hidden');
+      }
+
+      document.getElementById('utilities-total').textContent = formatTWD(we.price + cb.price + net.price + mobCost);
+    }
+
+    function selectWaterElec(id) { state.waterElecId = id; renderUtilitiesSection(); updateAllCalculations(); }
+    function selectCable(id) { state.cableId = id; renderUtilitiesSection(); updateAllCalculations(); }
+    function selectInternet(id) { state.internetId = id; renderUtilitiesSection(); updateAllCalculations(); }
+    function selectMobilePlan(id) { state.mobilePlanId = id; renderUtilitiesSection(); updateAllCalculations(); }
+
+    function renderMealColumn(containerId, options, selectedId, fnName, activeStyle) {
+      document.getElementById(containerId).innerHTML = options.map((opt) => `
+        <button type="button" onclick="${fnName}('${opt.id}')" class="choice-card w-full text-left rounded-xl p-2.5 border-2 ${opt.id === selectedId ? activeStyle : 'bg-white border-slate-200 hover:border-slate-300'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-xs sm:text-sm text-slate-900">${opt.label}</span>
+            <span class="font-display font-bold text-sm text-slate-900 shrink-0">${formatTWD(opt.price)}</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-0.5">${opt.desc}</p>
+        </button>
+      `).join('');
+    }
+
+    function renderMealsSection() {
+      const bf = BREAKFAST_OPTIONS.find((o) => o.id === state.breakfastId) || BREAKFAST_OPTIONS[2];
+      const lu = LUNCH_OPTIONS.find((o) => o.id === state.lunchId) || LUNCH_OPTIONS[3];
+      const di = DINNER_OPTIONS.find((o) => o.id === state.dinnerId) || DINNER_OPTIONS[2];
+
+      document.getElementById('breakfast-price-badge').textContent = formatTWD(bf.price);
+      document.getElementById('lunch-price-badge').textContent = formatTWD(lu.price);
+      document.getElementById('dinner-price-badge').textContent = formatTWD(di.price);
+
+      renderMealColumn('breakfast-options', BREAKFAST_OPTIONS, state.breakfastId, 'selectBreakfast', 'bg-amber-200/80 border-amber-500');
+      renderMealColumn('lunch-options', LUNCH_OPTIONS, state.lunchId, 'selectLunch', 'bg-orange-200/80 border-orange-500');
+      renderMealColumn('dinner-options', DINNER_OPTIONS, state.dinnerId, 'selectDinner', 'bg-rose-200/80 border-rose-500');
+
+      const daily = bf.price + lu.price + di.price;
+      document.getElementById('daily-meal-sum').textContent = formatTWD(daily);
+      document.getElementById('daily-meal-formula').textContent = `${formatTWD(bf.price)} + ${formatTWD(lu.price)} + ${formatTWD(di.price)} = ${formatTWD(daily)}`;
+      document.getElementById('daily-meal-times-30').textContent = `${formatTWD(daily)} × 30 天`;
+      document.getElementById('monthly-meal-total').textContent = formatTWD(daily * 30);
+    }
+
+    function selectBreakfast(id) { state.breakfastId = id; renderMealsSection(); updateAllCalculations(); }
+    function selectLunch(id) { state.lunchId = id; renderMealsSection(); updateAllCalculations(); }
+    function selectDinner(id) { state.dinnerId = id; renderMealsSection(); updateAllCalculations(); }
+
+    function renderLifeSection() {
+      const cl = CLOTH_OPTIONS.find((o) => o.id === state.clothId) || CLOTH_OPTIONS[2];
+      const tr = TRANSPORT_OPTIONS.find((o) => o.id === state.transportId) || TRANSPORT_OPTIONS[1];
+      const ed = EDU_OPTIONS.find((o) => o.id === state.eduId) || EDU_OPTIONS[1];
+      const fn = FUN_OPTIONS.find((o) => o.id === state.funId) || FUN_OPTIONS[1];
+
+      document.getElementById('cloth-amount').textContent = formatTWD(cl.price) + '/月';
+      document.getElementById('transport-amount').textContent = formatTWD(tr.price) + '/月';
+      document.getElementById('edu-amount').textContent = formatTWD(ed.price) + '/月';
+      document.getElementById('fun-amount').textContent = formatTWD(fn.price) + '/月';
+
+      renderOptionList('cloth-options', CLOTH_OPTIONS, state.clothId, 'selectCloth', { activeBg: 'bg-pink-100/90', activeBorder: 'border-pink-500' });
+      renderOptionList('transport-options', TRANSPORT_OPTIONS, state.transportId, 'selectTransport', { activeBg: 'bg-cyan-100/90', activeBorder: 'border-cyan-500' });
+      renderOptionList('edu-options', EDU_OPTIONS, state.eduId, 'selectEdu', { activeBg: 'bg-indigo-100/90', activeBorder: 'border-indigo-500' });
+      renderOptionList('fun-options', FUN_OPTIONS, state.funId, 'selectFun', { activeBg: 'bg-teal-100/90', activeBorder: 'border-teal-500' });
+
+      document.getElementById('life-total').textContent = formatTWD(cl.price + tr.price + ed.price + fn.price);
+    }
+
+    function selectCloth(id) { state.clothId = id; renderLifeSection(); updateAllCalculations(); }
+    function selectTransport(id) { state.transportId = id; renderLifeSection(); updateAllCalculations(); }
+    function selectEdu(id) { state.eduId = id; renderLifeSection(); updateAllCalculations(); }
+    function selectFun(id) { state.funId = id; renderLifeSection(); updateAllCalculations(); }
+
+    function getCurrentBreakdown() {
+      const room = ROOM_TYPES.find((r) => r.id === state.roomTypeId) || ROOM_TYPES[0];
+      const we = WATER_ELEC_OPTIONS.find((o) => o.id === state.waterElecId) || WATER_ELEC_OPTIONS[1];
+      const cb = CABLE_OPTIONS.find((o) => o.id === state.cableId) || CABLE_OPTIONS[2];
+      const net = INTERNET_OPTIONS.find((o) => o.id === state.internetId) || INTERNET_OPTIONS[1];
+      const mobileCost = getMobileMonthlyCost();
+
+      const bf = BREAKFAST_OPTIONS.find((o) => o.id === state.breakfastId) || BREAKFAST_OPTIONS[2];
+      const lu = LUNCH_OPTIONS.find((o) => o.id === state.lunchId) || LUNCH_OPTIONS[3];
+      const di = DINNER_OPTIONS.find((o) => o.id === state.dinnerId) || DINNER_OPTIONS[2];
+      const dailyMeal = bf.price + lu.price + di.price;
+      const monthlyMeal = dailyMeal * 30;
+
+      const cl = CLOTH_OPTIONS.find((o) => o.id === state.clothId) || CLOTH_OPTIONS[2];
+      const tr = TRANSPORT_OPTIONS.find((o) => o.id === state.transportId) || TRANSPORT_OPTIONS[1];
+      const ed = EDU_OPTIONS.find((o) => o.id === state.eduId) || EDU_OPTIONS[1];
+      const fn = FUN_OPTIONS.find((o) => o.id === state.funId) || FUN_OPTIONS[1];
+
+      const job = JOBS.find((j) => j.id === state.jobId) || JOBS[0];
+      const items = [
+        { label: `🏠 房租（${room.name}）`, amount: state.roomRent },
+        { label: '💧⚡ 水電費', amount: we.price },
+        { label: '📺 第四台', amount: cb.price },
+        { label: '📡 家用網路/組合', amount: net.price },
+        { label: '📱 手機網路費', amount: mobileCost },
+        { label: `🍱 三餐（${formatTWD(dailyMeal)}/天×30）`, amount: monthlyMeal },
+        { label: '👕 衣：治裝與清潔', amount: cl.price },
+        { label: '🚌 行：交通通勤', amount: tr.price },
+        { label: '📚 育：學習與書籍', amount: ed.price },
+        { label: '🎮 樂：娛樂與聚會', amount: fn.price }
+      ];
+      const totalExpense = items.reduce((a, b) => a + b.amount, 0);
+      return { room, we, cb, net, mobileCost, bf, lu, di, dailyMeal, monthlyMeal, cl, tr, ed, fn, job, items, totalExpense, balance: job.salary - totalExpense };
+    }
+
+    function updateAllCalculations() {
+      const data = getCurrentBreakdown();
+      document.getElementById('top-salary').textContent = formatTWD(data.job.salary);
+      document.getElementById('top-expense').textContent = formatTWD(data.totalExpense);
+      document.getElementById('top-balance').textContent = formatTWD(Math.abs(data.balance));
+
+      const topPill = document.getElementById('top-balance-pill');
+      const topLabel = document.getElementById('top-balance-label');
+      if (data.balance >= 0) {
+        topPill.className = 'bg-emerald-50 border border-emerald-300 text-emerald-900 px-2.5 py-1.5 rounded-2xl';
+        topLabel.textContent = '✨ 結餘：';
+      } else {
+        topPill.className = 'bg-red-100 border border-red-400 text-red-900 px-2.5 py-1.5 rounded-2xl';
+        topLabel.textContent = '⚠️ 透支：';
+      }
+
+      document.getElementById('sum-job-title').textContent = `${data.job.icon} ${data.job.title}（${data.job.category}）`;
+      document.getElementById('sum-salary').textContent = formatTWD(data.job.salary);
+      document.getElementById('sum-salary-range').textContent = `參考月薪區間：${data.job.salaryRange}`;
+      document.getElementById('sum-expense').textContent = formatTWD(data.totalExpense);
+
+      const balCard = document.getElementById('sum-balance-card');
+      const balTitle = document.getElementById('sum-balance-title');
+      const balSub = document.getElementById('sum-balance-sub');
+      const balVal = document.getElementById('sum-balance');
+      const savRate = document.getElementById('sum-savings-rate');
+
+      if (data.balance >= 0) {
+        balCard.className = 'bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4';
+        balTitle.className = 'text-xs font-bold text-emerald-800';
+        balTitle.textContent = '每月結餘（薪水夠用還剩下來！）';
+        balSub.textContent = '每個月可以存下或運用';
+        balVal.className = 'font-display text-3xl font-bold text-emerald-700 mt-1';
+        balVal.textContent = '+' + formatTWD(data.balance);
+        const pct = data.job.salary > 0 ? Math.round((data.balance / data.job.salary) * 100) : 0;
+        savRate.className = 'text-xs text-emerald-800 font-bold mt-1';
+        savRate.textContent = `結餘比例：約佔薪水的 ${pct}%`;
+      } else {
+        balCard.className = 'bg-red-50 border-2 border-red-400 rounded-2xl p-4';
+        balTitle.className = 'text-xs font-bold text-red-800';
+        balTitle.textContent = '⚠️ 每月透支提醒（花費超過薪水！）';
+        balSub.textContent = '這個月薪水不夠付花費，差了';
+        balVal.className = 'font-display text-3xl font-bold text-red-600 mt-1';
+        balVal.textContent = '-' + formatTWD(Math.abs(data.balance));
+        savRate.className = 'text-xs text-red-700 font-bold mt-1';
+        savRate.textContent = '建議調整房型、餐費或娛樂支出，讓收支打平甚至有結餘！';
+      }
+
+      document.getElementById('expense-breakdown-list').innerHTML = data.items.map((it) => {
+        const pct = data.totalExpense > 0 ? Math.round((it.amount / data.totalExpense) * 100) : 0;
+        return `
+          <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-slate-800 text-xs sm:text-sm">${it.label}</div>
+              <div class="text-[11px] text-slate-500">佔總花費 ${pct}%</div>
+            </div>
+            <div class="font-display font-bold text-base text-slate-900">${formatTWD(it.amount)}</div>
+          </div>
+        `;
+      }).join('');
+
+      const fixedTotal = state.roomRent + data.we.price + data.cb.price + data.net.price + data.mobileCost;
+      const tips = [
+        data.job.salary > 0 && fixedTotal / data.job.salary > 0.45
+          ? `「房租＋水電＋家用網路/第四台＋手機網路」合計 ${formatTWD(fixedTotal)}，佔薪水比例較高，建議留意固定支出。`
+          : `你的「房租＋水電＋家用網路/第四台＋手機網路」合計 ${formatTWD(fixedTotal)}，控制得滿穩健的！`,
+        `現在每天三餐花 ${formatTWD(data.dailyMeal)}，乘以 30 天是 ${formatTWD(data.monthlyMeal)}。自己煮或挑平價便當能幫荷包省不少。`,
+        `想成為「${data.job.title}」（${data.job.category}），現在在國小就可以先培養「${data.job.skills}」！`
+      ];
+      document.getElementById('advice-list').innerHTML = tips.map((t) => `<li>${t}</li>`).join('');
+    }
+
+    function applyPreset(mode) {
+      if (mode === 'student') {
+        state.roomTypeId = 'shared_room'; state.roomRent = 8500; state.waterElecId = 'we_eco'; state.cableId = 'tv_none'; state.internetId = 'net_mobile'; state.mobilePlanId = 'mob_light_299';
+        state.breakfastId = 'bf_cvs'; state.lunchId = 'lu_noodle'; state.dinnerId = 'di_home'; state.clothId = 'cl_1000'; state.transportId = 'tr_transit'; state.eduId = 'ed_1000'; state.funId = 'fn_800';
+      } else if (mode === 'balanced') {
+        state.roomTypeId = 'sub_suite'; state.roomRent = 14500; state.waterElecId = 'we_normal'; state.cableId = 'tv_basic'; state.internetId = 'net_300m'; state.mobilePlanId = 'mob_4g_600';
+        state.breakfastId = 'bf_tw'; state.lunchId = 'lu_bento'; state.dinnerId = 'di_healthy'; state.clothId = 'cl_1500'; state.transportId = 'tr_transit'; state.eduId = 'ed_1000'; state.funId = 'fn_2200';
+      } else {
+        state.roomTypeId = 'studio'; state.roomRent = 21000; state.waterElecId = 'we_heavy'; state.cableId = 'tv_basic'; state.internetId = 'net_high'; state.mobilePlanId = 'mob_5g_1399';
+        state.breakfastId = 'bf_brunch'; state.lunchId = 'lu_set'; state.dinnerId = 'di_hotpot'; state.clothId = 'cl_3200'; state.transportId = 'tr_scooter'; state.eduId = 'ed_2500'; state.funId = 'fn_3800';
+      }
+      renderJobsSection(); renderRoomSection(); renderUtilitiesSection(); renderMealsSection(); renderLifeSection(); updateAllCalculations();
+    }
+
+    function copySummaryReport() {
+      const data = getCurrentBreakdown();
+      const text = [
+        '【未來生活大冒險：我的收支成績單】',
+        `職業：${data.job.title}（${data.job.category}，預估月薪 ${formatTWD(data.job.salary)}）`,
+        `住宿：${data.room.name}（${data.room.pyeongText}）月租 ${formatTWD(state.roomRent)}`,
+        `水電/第四台/家用網路/手機網路：${formatTWD(data.we.price + data.cb.price + data.net.price + data.mobileCost)}/月`,
+        `三餐：${formatTWD(data.dailyMeal)}/天 × 30天 ＝ ${formatTWD(data.monthlyMeal)}/月`,
+        `衣/行/育/樂：${formatTWD(data.cl.price + data.tr.price + data.ed.price + data.fn.price)}/月`,
+        `每月總花費：${formatTWD(data.totalExpense)}`,
+        data.balance >= 0 ? `每月結餘：+${formatTWD(data.balance)}` : `每月透支：-${formatTWD(Math.abs(data.balance))}`
+      ].join('\n');
+
+      const fb = document.getElementById('copy-feedback');
+      fb.classList.remove('hidden');
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        fb.textContent = ok ? '✅ 已複製你的未來生活報告！可以貼到聯絡簿、作業或分享給家人看囉！' : 'ℹ️ 無法自動複製，請手動選取下方數據。';
+      } catch (e) {
+        fb.textContent = 'ℹ️ 複製時發生小狀況，請再試一次。';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      restoreStateFromWindow();
+
+      document.getElementById('room-rent-slider').addEventListener('input', (e) => {
+        state.roomRent = Number(e.target.value);
+        document.getElementById('room-rent-display').textContent = formatTWD(state.roomRent);
+        updateAllCalculations();
+      });
+
+      document.getElementById('mobile-custom-input').addEventListener('input', (e) => {
+        state.mobileCustomAmount = Math.max(0, Math.round(Number(e.target.value) || 0));
+        renderUtilitiesSection();
+        updateAllCalculations();
+      });
+
+      renderJobsSection();
+      renderRoomSection();
+      renderUtilitiesSection();
+      renderMealsSection();
+      renderLifeSection();
+      updateAllCalculations();
+    });
+  </script>
+</body>
+</html>
